@@ -25,6 +25,17 @@ $(call force,CFG_QCOM_RPMH_CLIENT,y)
 endif
 CFG_QCOM_PAS_PTA ?= y
 
+ifeq ($(CFG_QCOM_PAS_PTA),y)
+CFG_IN_TREE_EARLY_TAS += qcom_pas/cff7d191-7ca0-4784-af13-48223b9a4fbe
+CFG_QCOM_PAS_AUTH ?= y
+endif
+
+ifeq ($(CFG_QCOM_PAS_AUTH),y)
+# The authentication reads the secure boot fuses and the anti-rollback
+# state through the fuse PTA.
+$(call force,CFG_QCOM_FUSE_PTA,y)
+endif
+
 # ICB (base/RPMh variant) depends on both RPMH_CLIENT and CMD_DB.
 ifeq ($(CFG_QCOM_RPMH_CLIENT),y)
 CFG_QCOM_ICB ?= y
@@ -63,4 +74,14 @@ else
 # There is no QFPROM driver here, so without TME there is nowhere to keep
 # the image anti-rollback versions
 CFG_QCOM_PAS_ARB ?= n
+endif
+
+# Fuse provisioning: off by default. When enabled it uses the security
+# processor and the flat data format. It also needs CFG_CORE_EL3_SPMC=y and
+# CFG_QCOM_PROVISION_BUFFER_AUTHENTICATED=y once the data window is confirmed
+# to be secure and authenticated, see target_config.h.
+CFG_QCOM_QFPROM_FUSEPROV ?= n
+ifeq ($(CFG_QCOM_QFPROM_FUSEPROV),y)
+CFG_QCOM_PROVISION_BACKEND ?= tme
+CFG_QCOM_PROVISION_SEC_ELF_V3 ?= y
 endif
